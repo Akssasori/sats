@@ -8,12 +8,12 @@ import {
   ResponsiveContainer,
   Legend,
 } from 'recharts'
-import { formatCurrency, formatDate, formatDateShort } from '../utils/formatters'
+import { formatCurrency, formatDate, formatDateShort, compactCurrency } from '../utils/formatters'
 
 /**
  * Tooltip customizado dark.
  */
-function CustomTooltip({ active, payload, label }) {
+function CustomTooltip({ active, payload, label, currency }) {
   if (!active || !payload || payload.length === 0) return null
 
   const value = payload.find((p) => p.dataKey === 'value')?.value
@@ -24,20 +24,14 @@ function CustomTooltip({ active, payload, label }) {
       <p className="chart-tooltip__date">{formatDate(label)}</p>
       <p className="chart-tooltip__row">
         <span className="dot dot--wallet" /> Carteira
-        <strong className="mono">{formatCurrency(value)}</strong>
+        <strong className="mono">{formatCurrency(value, currency)}</strong>
       </p>
       <p className="chart-tooltip__row">
         <span className="dot dot--invested" /> Investido
-        <strong className="mono">{formatCurrency(invested)}</strong>
+        <strong className="mono">{formatCurrency(invested, currency)}</strong>
       </p>
     </div>
   )
-}
-
-function compactUSD(v) {
-  if (v >= 1_000_000) return `$${(v / 1_000_000).toFixed(1)}M`
-  if (v >= 1_000) return `$${(v / 1_000).toFixed(0)}k`
-  return `$${v.toFixed(0)}`
 }
 
 /**
@@ -47,6 +41,7 @@ export default function EvolutionChart({ result }) {
   if (!result || !result.series || result.series.length === 0) return null
 
   const data = result.series
+  const currency = result.config?.currency || 'usd'
 
   return (
     <div className="card chart-card">
@@ -78,14 +73,14 @@ export default function EvolutionChart({ result }) {
               minTickGap={40}
             />
             <YAxis
-              tickFormatter={compactUSD}
+              tickFormatter={(v) => compactCurrency(v, currency)}
               tick={{ fill: '#777', fontSize: 11, fontFamily: 'JetBrains Mono' }}
               axisLine={false}
               tickLine={false}
               width={56}
             />
 
-            <Tooltip content={<CustomTooltip />} />
+            <Tooltip content={<CustomTooltip currency={currency} />} />
             <Legend
               verticalAlign="top"
               height={32}

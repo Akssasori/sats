@@ -7,8 +7,11 @@ import { formatCurrency, formatPercent } from '../utils/formatters'
 export default function ComparisonCard({ result }) {
   if (!result) return null
 
+  const currency = result.config?.currency || 'usd'
+  const cashWord = currency === 'brl' ? 'real' : 'dólar'
+
   const { totalInvested, currentValue } = result
-  // "Poupança em dólar" sem rendimento = exatamente o total investido.
+  // Guardar em caixa sem rendimento = exatamente o total investido.
   const savings = totalInvested
   const diffAbs = currentValue - savings
   const diffPct = (diffAbs / savings) * 100
@@ -17,7 +20,7 @@ export default function ComparisonCard({ result }) {
   return (
     <div className="card comparison-card">
       <h2 className="section-title">
-        <Sparkles size={18} className="accent-icon" /> DCA vs. guardar em dólar
+        <Sparkles size={18} className="accent-icon" /> DCA vs. guardar em {cashWord}
       </h2>
       <p className="section-subtitle">
         Se você simplesmente guardasse o mesmo dinheiro embaixo do colchão (sem
@@ -28,9 +31,9 @@ export default function ComparisonCard({ result }) {
         <div className="comparison-bar">
           <div className="comparison-bar__head">
             <span>
-              <PiggyBank size={15} /> Guardado em dólar
+              <PiggyBank size={15} /> Guardado em {cashWord}
             </span>
-            <span className="mono">{formatCurrency(savings)}</span>
+            <span className="mono">{formatCurrency(savings, currency)}</span>
           </div>
           <div className="comparison-bar__track">
             <div
@@ -45,7 +48,7 @@ export default function ComparisonCard({ result }) {
             <span>
               <Sparkles size={15} className="accent-icon" /> Estratégia DCA
             </span>
-            <span className="mono accent">{formatCurrency(currentValue)}</span>
+            <span className="mono accent">{formatCurrency(currentValue, currency)}</span>
           </div>
           <div className="comparison-bar__track">
             <div
@@ -60,7 +63,7 @@ export default function ComparisonCard({ result }) {
         <ArrowRight size={16} />
         <span>
           O DCA te deixou{' '}
-          <strong className="mono">{formatCurrency(Math.abs(diffAbs))}</strong>{' '}
+          <strong className="mono">{formatCurrency(Math.abs(diffAbs), currency)}</strong>{' '}
           {better ? 'à frente' : 'atrás'} ({' '}
           <strong className="mono">{formatPercent(diffPct)}</strong> )
         </span>

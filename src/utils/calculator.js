@@ -73,6 +73,9 @@ export function findPriceAt(prices, targetTime, toleranceDays = 4) {
  * @param {Date} params.startDate
  * @param {number} params.amount  valor investido por período (USD)
  * @param {'daily'|'weekly'|'monthly'} params.frequency
+ * @param {Date[]} [params.dates]  datas de aporte explícitas (override). Quando
+ *   informado, ignora `frequency` para gerar as datas — útil para comparar
+ *   estratégias diferentes (cripto vs Ibovespa) usando exatamente os mesmos aportes.
  * @returns {{
  *   totalInvested: number,
  *   totalCoin: number,
@@ -85,7 +88,7 @@ export function findPriceAt(prices, targetTime, toleranceDays = 4) {
  *   series: Array<{ time: number, invested: number, value: number }>,
  * }}
  */
-export function simulateDCA({ prices, startDate, amount, frequency }) {
+export function simulateDCA({ prices, startDate, amount, frequency, dates }) {
   if (!prices || prices.length === 0) {
     throw new Error('Sem dados de preço para simular.')
   }
@@ -95,7 +98,10 @@ export function simulateDCA({ prices, startDate, amount, frequency }) {
   const endTime = sorted[sorted.length - 1].time
   const endDate = new Date(endTime)
 
-  const purchaseDates = generatePurchaseDates(startDate, endDate, frequency)
+  // Usa datas explícitas (override) ou gera a partir da frequência.
+  const purchaseDates = dates && dates.length
+    ? dates
+    : generatePurchaseDates(startDate, endDate, frequency)
 
   let totalInvested = 0
   let totalCoin = 0

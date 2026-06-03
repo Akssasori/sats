@@ -1,10 +1,15 @@
 import { useState } from 'react'
-import { Bitcoin, Calculator, Calendar, DollarSign, Repeat } from 'lucide-react'
+import { Bitcoin, Calculator, Calendar, DollarSign, Repeat, Coins } from 'lucide-react'
 import LoadingSpinner from './LoadingSpinner'
 
 const COINS = [
   { value: 'bitcoin', label: 'Bitcoin (BTC)', symbol: '₿', color: '#f7931a' },
   { value: 'ethereum', label: 'Ethereum (ETH)', symbol: 'Ξ', color: '#8a92b2' },
+]
+
+const CURRENCIES = [
+  { value: 'usd', label: 'Dólar (US$)', symbol: '$' },
+  { value: 'brl', label: 'Real (R$)', symbol: 'R$' },
 ]
 
 const FREQUENCIES = [
@@ -29,6 +34,8 @@ export default function ConfigForm({ value, onChange, onSubmit, loading }) {
 
   const today = new Date().toISOString().slice(0, 10)
   const selectedCoin = COINS.find((c) => c.value === value.coin) || COINS[0]
+  const selectedCurrency =
+    CURRENCIES.find((c) => c.value === value.currency) || CURRENCIES[0]
 
   function validate() {
     const next = {}
@@ -54,10 +61,10 @@ export default function ConfigForm({ value, onChange, onSubmit, loading }) {
   return (
     <form className="card config-form" onSubmit={handleSubmit} noValidate>
       <div className="config-form__grid">
-        {/* Moeda */}
+        {/* Criptomoeda */}
         <div className="field">
           <label className="field__label" htmlFor="coin">
-            <Bitcoin size={14} /> Moeda
+            <Bitcoin size={14} /> Criptomoeda
           </label>
           <div className="select-wrap" data-symbol={selectedCoin.symbol}>
             <select
@@ -76,12 +83,34 @@ export default function ConfigForm({ value, onChange, onSubmit, loading }) {
           </div>
         </div>
 
+        {/* Moeda de exibição (USD / BRL) */}
+        <div className="field">
+          <label className="field__label" htmlFor="currency">
+            <Coins size={14} /> Moeda
+          </label>
+          <div className="select-wrap" data-symbol={selectedCurrency.symbol}>
+            <select
+              id="currency"
+              className="control"
+              value={value.currency}
+              onChange={(e) => onChange({ currency: e.target.value })}
+              disabled={loading}
+            >
+              {CURRENCIES.map((c) => (
+                <option key={c.value} value={c.value}>
+                  {c.label}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+
         {/* Valor por período */}
         <div className="field">
           <label className="field__label" htmlFor="amount">
-            <DollarSign size={14} /> Valor por período (USD)
+            <DollarSign size={14} /> Valor por período ({selectedCurrency.value.toUpperCase()})
           </label>
-          <div className="input-wrap" data-prefix="$">
+          <div className="input-wrap" data-prefix={selectedCurrency.symbol}>
             <input
               id="amount"
               className="control control--prefixed"
@@ -152,4 +181,4 @@ export default function ConfigForm({ value, onChange, onSubmit, loading }) {
   )
 }
 
-export { COINS, FREQUENCIES, MIN_DATE }
+export { COINS, CURRENCIES, FREQUENCIES, MIN_DATE }

@@ -344,7 +344,7 @@ input[type='date'].control::-webkit-calendar-picker-indicator:hover {
   pointer-events: none;
 }
 .control--prefixed {
-  padding-left: 30px;
+  padding-left: 40px;
 }
 /* remove spinners do number input */
 .control[type='number']::-webkit-inner-spin-button,
@@ -680,6 +680,46 @@ input[type='date'].control::-webkit-calendar-picker-indicator:hover {
 }
 .comparison-card__verdict strong {
   color: var(--text);
+}
+
+/* ============================================================
+   Footer
+   ============================================================ */
+
+/* ============================================================
+   Benchmark (cripto vs B3 / renda fixa)
+   ============================================================ */
+
+.benchmark-bars {
+  margin-top: 20px;
+}
+
+.benchmark-bar__values {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.benchmark-pct {
+  font-size: 0.78rem;
+  min-width: 64px;
+  text-align: right;
+}
+
+.comparison-bar__fill--benchmark {
+  background: linear-gradient(90deg, #3a4a6a, #5a6a8a);
+}
+
+.benchmark-trophy {
+  color: var(--accent);
+  margin-left: 6px;
+  vertical-align: -2px;
+}
+
+.benchmark-note {
+  margin-top: 18px;
+  font-size: 0.76rem;
+  color: var(--text-dim);
+  line-height: 1.5;
 }
 
 /* ============================================================
