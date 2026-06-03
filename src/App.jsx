@@ -5,17 +5,20 @@ import ConfigForm from './components/ConfigForm'
 import ResultCards from './components/ResultCards'
 import EvolutionChart from './components/EvolutionChart'
 import ComparisonCard from './components/ComparisonCard'
+import BenchmarkComparison from './components/BenchmarkComparison'
 import ShareButton from './components/ShareButton'
 import { useDCACalculator } from './hooks/useDCACalculator'
 
 const DEFAULT_CONFIG = {
   coin: 'bitcoin',
+  currency: 'usd',
   amount: '100',
   frequency: 'monthly',
   start: '2020-01-01',
 }
 
 const VALID_COINS = ['bitcoin', 'ethereum']
+const VALID_CURRENCIES = ['usd', 'brl']
 const VALID_FREQ = ['daily', 'weekly', 'monthly']
 
 /**
@@ -26,12 +29,14 @@ function readConfigFromUrl() {
   if (!p.has('coin') && !p.has('amount') && !p.has('start')) return null
 
   const coin = p.get('coin')
+  const currency = p.get('currency')
   const frequency = p.get('frequency')
   const amount = p.get('amount')
   const start = p.get('start')
 
   return {
     coin: VALID_COINS.includes(coin) ? coin : DEFAULT_CONFIG.coin,
+    currency: VALID_CURRENCIES.includes(currency) ? currency : DEFAULT_CONFIG.currency,
     amount: amount && Number(amount) > 0 ? amount : DEFAULT_CONFIG.amount,
     frequency: VALID_FREQ.includes(frequency) ? frequency : DEFAULT_CONFIG.frequency,
     start: start || DEFAULT_CONFIG.start,
@@ -104,6 +109,9 @@ export default function App() {
                     <ShareButton config={result.config} />
                   </div>
                   <EvolutionChart result={result} />
+                  {result.config.currency === 'brl' && (
+                    <BenchmarkComparison result={result} />
+                  )}
                   <ComparisonCard result={result} />
                 </>
               )}
@@ -113,13 +121,21 @@ export default function App() {
 
         <footer className="footer">
           <p>
-            StackSats · dados de preço por{' '}
+            StackSats · cripto por{' '}
             <a href="https://www.coingecko.com" target="_blank" rel="noreferrer">
               CoinGecko
-            </a>{' '}
-            /{' '}
+            </a>
+            /
             <a href="https://www.cryptocompare.com" target="_blank" rel="noreferrer">
               CryptoCompare
+            </a>
+            , Ibovespa por{' '}
+            <a href="https://finance.yahoo.com" target="_blank" rel="noreferrer">
+              Yahoo Finance
+            </a>
+            , CDI/Poupança pelo{' '}
+            <a href="https://www.bcb.gov.br" target="_blank" rel="noreferrer">
+              Banco Central
             </a>
             . Ferramenta educacional — não é recomendação de investimento.
           </p>

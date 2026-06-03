@@ -11,6 +11,7 @@ export default function ShareButton({ config }) {
   function buildUrl() {
     const params = new URLSearchParams({
       coin: config.coin,
+      currency: config.currency || 'usd',
       amount: String(config.amount),
       frequency: config.frequency,
       start: config.start,

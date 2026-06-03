@@ -69,6 +69,7 @@ function SkeletonCard({ delay = 0 }) {
 function ResultContent({ result }) {
   const positive = result.returnAbs >= 0
   const coinSymbol = result.config?.coin === 'ethereum' ? 'ETH' : 'BTC'
+  const currency = result.config?.currency || 'usd'
 
   const invested = useCountUp(result.totalInvested)
   const current = useCountUp(result.currentValue)
@@ -80,11 +81,11 @@ function ResultContent({ result }) {
   return (
     <section className="result-grid">
       <MetricCard icon={<Wallet size={18} />} label="💰 Total Investido" delay={0}>
-        {formatCurrency(invested)}
+        {formatCurrency(invested, currency)}
       </MetricCard>
 
       <MetricCard icon={<TrendingUp size={18} />} label="📈 Valor Atual da Carteira" delay={60}>
-        {formatCurrency(current)}
+        {formatCurrency(current, currency)}
       </MetricCard>
 
       <MetricCard icon={<Coins size={18} />} label={`₿ ${coinSymbol} Acumulado`} delay={120}>
@@ -98,7 +99,7 @@ function ResultContent({ result }) {
         delay={180}
       >
         <span className={positive ? 'pos' : 'neg'}>{formatPercent(retPct)}</span>
-        <span className="metric-card__sub">{formatCurrency(retAbs)}</span>
+        <span className="metric-card__sub">{formatCurrency(retAbs, currency)}</span>
       </MetricCard>
 
       <MetricCard icon={<CalendarCheck size={18} />} label="📅 Compras Realizadas" delay={240}>
@@ -106,7 +107,7 @@ function ResultContent({ result }) {
       </MetricCard>
 
       <MetricCard icon={<Receipt size={18} />} label="💵 Preço Médio de Compra" delay={300}>
-        {formatCurrency(avg)}
+        {formatCurrency(avg, currency)}
       </MetricCard>
     </section>
   )

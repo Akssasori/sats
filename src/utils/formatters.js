@@ -1,18 +1,47 @@
 // Utilitários de formatação de valores para exibição.
 
+// Configuração de locale/símbolo por moeda suportada.
+const CURRENCY_CONFIG = {
+  usd: { locale: 'en-US', currency: 'USD', symbol: '$' },
+  brl: { locale: 'pt-BR', currency: 'BRL', symbol: 'R$' },
+}
+
 /**
- * Formata um número como moeda USD.
+ * Resolve a config de uma moeda (default: USD).
+ * @param {'usd'|'brl'} currency
+ */
+export function currencyConfig(currency) {
+  return CURRENCY_CONFIG[currency] || CURRENCY_CONFIG.usd
+}
+
+/**
+ * Formata um número como moeda (USD ou BRL).
  * @param {number} value
+ * @param {'usd'|'brl'} [currency='usd']
  * @param {number} [maxFractionDigits=2]
  */
-export function formatCurrency(value, maxFractionDigits = 2) {
+export function formatCurrency(value, currency = 'usd', maxFractionDigits = 2) {
   if (value === null || value === undefined || Number.isNaN(value)) return '—'
-  return new Intl.NumberFormat('en-US', {
+  const cfg = currencyConfig(currency)
+  return new Intl.NumberFormat(cfg.locale, {
     style: 'currency',
-    currency: 'USD',
+    currency: cfg.currency,
     minimumFractionDigits: 2,
     maximumFractionDigits: maxFractionDigits,
   }).format(value)
+}
+
+/**
+ * Formata um valor de forma compacta para eixos de gráfico (ex: "R$ 12k", "$1.2M").
+ * @param {number} value
+ * @param {'usd'|'brl'} [currency='usd']
+ */
+export function compactCurrency(value, currency = 'usd') {
+  const { symbol } = currencyConfig(currency)
+  const v = Math.abs(value)
+  if (v >= 1_000_000) return `${symbol}${(value / 1_000_000).toFixed(1)}M`
+  if (v >= 1_000) return `${symbol}${(value / 1_000).toFixed(0)}k`
+  return `${symbol}${value.toFixed(0)}`
 }
 
 /**
