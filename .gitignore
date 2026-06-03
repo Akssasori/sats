@@ -1,0 +1,39 @@
+# Dependências (Nunca envie para o Git)
+node_modules/
+package-lock.json
+
+# Pastas de Compilação (Geradas automaticamente no build)
+dist/
+build/
+out/
+
+# Arquivos de Log do npm (Úteis apenas para debugar localmente)
+logs
+*.log
+npm-debug.log*
+
+# Variáveis de Ambiente e Segredos (Segurança de chaves de API)
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+*.pem
+
+# Testes e Cobertura de Código
+coverage/
+*.lcov
+
+# Arquivos do Sistema Operacional e Editores de Código
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# IA
+.claude
