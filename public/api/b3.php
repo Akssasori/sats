@@ -1,6 +1,6 @@
 <?php
 /**
- * Proxy simples para o Yahoo Finance (Ibovespa ^BVSP).
+ * Proxy para o Yahoo Finance (Ibovespa ^BVSP), com cache.
  *
  * Por que existe: o Yahoo não envia headers de CORS, então o browser não
  * consegue chamá-lo direto a partir do site estático. Este arquivo roda no
@@ -8,6 +8,8 @@
  *
  * Uso: ./api/b3.php?range=10y&interval=1d
  */
+
+require __DIR__ . '/cache.php';
 
 header('Access-Control-Allow-Origin: *');
 header('Content-Type: application/json; charset=utf-8');
@@ -22,37 +24,7 @@ if ($interval === '') { $interval = '1d'; }
 $symbol = '%5EBVSP'; // ^BVSP
 $url = "https://query1.finance.yahoo.com/v8/finance/chart/{$symbol}?range={$range}&interval={$interval}";
 
-$body = false;
-$status = 0;
-
-if (function_exists('curl_init')) {
-    $ch = curl_init($url);
-    curl_setopt_array($ch, [
-        CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_FOLLOWLOCATION => true,
-        CURLOPT_TIMEOUT => 15,
-        CURLOPT_USERAGENT => 'Mozilla/5.0 (compatible; StackSats/1.0)',
-    ]);
-    $body = curl_exec($ch);
-    $status = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
-    curl_close($ch);
-} else {
-    // Fallback caso cURL não esteja disponível.
-    $ctx = stream_context_create([
-        'http' => [
-            'timeout' => 15,
-            'header' => "User-Agent: Mozilla/5.0 (compatible; StackSats/1.0)\r\n",
-        ],
-    ]);
-    $body = @file_get_contents($url, false, $ctx);
-    $status = $body === false ? 502 : 200;
-}
-
-if ($body === false || $status >= 400 || $status === 0) {
-    http_response_code($status >= 400 ? $status : 502);
-    echo json_encode(['error' => 'Falha ao buscar dados da B3.']);
-    exit;
-}
-
-http_response_code(200);
-echo $body;
+// Sem parâmetro de tempo volátil: a chave é só (range, interval). TTL de 1h.
+cache_response('b3', "{$range}|{$interval}", 3600, function () use ($url) {
+    return http_fetch($url);
+});

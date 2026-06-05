@@ -12,20 +12,50 @@ const COINS = {
 const DAY = 86400 // segundos
 const CC_MAX = 2000 // limite de pontos por chamada da CryptoCompare
 
+// O plano Demo da CoinGecko só dá acesso a histórico dos últimos 365 dias no
+// /market_chart/range — por isso só usamos a CoinGecko quando o período cabe
+// nessa janela; o resto fica com a CryptoCompare.
+const CG_MAX_DAYS = 360 // margem de segurança abaixo do teto de 365 dias
+
+// Arredonda um timestamp (segundos) para o topo da hora. Mantém as URLs estáveis
+// dentro da mesma hora → o cache do proxy/browser/CDN passa a "pegar".
+const floorToHour = (sec) => sec - (sec % 3600)
+
 /**
- * Tenta a API pública da CoinGecko (sem chave).
- * Observação: desde mudanças recentes de política, este endpoint pode exigir
- * uma chave (HTTP 401) e tem rate limit agressivo. Por isso usamos a
- * CryptoCompare como fallback automático em caso de falha.
+ * Monta a URL da CoinGecko conforme o ambiente:
+ *   - dev:  chamada direta com a chave do .env (fica só na máquina local).
+ *   - prod: proxy PHP (./api/coingecko.php) que injeta a chave no servidor,
+ *           de modo que ela nunca entra no bundle publicado.
+ *
+ * A referência à chave fica DENTRO do ramo `import.meta.env.DEV`, que vira
+ * `false` no build de produção — o minificador remove esse trecho (e a chave).
+ */
+function buildCoinGeckoUrl(id, vs, fromUnix, toUnix) {
+  const to = floorToHour(toUnix) // estabiliza a URL p/ cache
+  if (import.meta.env.DEV) {
+    const key = import.meta.env.VITE_COINGECKO_DEMO_KEY || ''
+    return (
+      `https://api.coingecko.com/api/v3/coins/${id}/market_chart/range` +
+      `?vs_currency=${vs}&from=${fromUnix}&to=${to}` +
+      (key ? `&x_cg_demo_api_key=${key}` : '')
+    )
+  }
+  return (
+    `./api/coingecko.php` +
+    `?id=${id}&vs_currency=${vs}&from=${fromUnix}&to=${to}`
+  )
+}
+
+/**
+ * Busca preços na CoinGecko (via proxy em produção).
+ * Só deve ser chamada para períodos dentro dos últimos ~365 dias.
  *
  * @returns {Array<{time:number, price:number}>|null}  null se indisponível
  */
 async function fetchFromCoinGecko(coin, fromUnix, toUnix, currency) {
   const id = COINS[coin].coingecko
   const vs = currency === 'brl' ? 'brl' : 'usd'
-  const url =
-    `https://api.coingecko.com/api/v3/coins/${id}/market_chart/range` +
-    `?vs_currency=${vs}&from=${fromUnix}&to=${toUnix}`
+  const url = buildCoinGeckoUrl(id, vs, fromUnix, toUnix)
 
   const res = await fetch(url)
   if (!res.ok) return null // 401/429/etc -> dispara o fallback
@@ -38,8 +68,31 @@ async function fetchFromCoinGecko(coin, fromUnix, toUnix, currency) {
 }
 
 /**
- * Fallback keyless: CryptoCompare (histoday). Pagina para trás até cobrir
- * todo o período solicitado.
+ * Monta a URL da CryptoCompare conforme o ambiente:
+ *   - dev:  chamada direta ao min-api (chave opcional do .env, só local).
+ *   - prod: proxy PHP (./api/cryptocompare.php) que injeta a chave no servidor.
+ *
+ * A referência à chave fica no ramo `import.meta.env.DEV`, removido do build
+ * de produção pelo minificador.
+ */
+function buildCryptoCompareUrl(fsym, tsym, limit, toTs) {
+  const ts = floorToHour(toTs) // estabiliza a URL p/ cache
+  if (import.meta.env.DEV) {
+    const key = import.meta.env.VITE_CRYPTOCOMPARE_KEY || ''
+    return (
+      `https://min-api.cryptocompare.com/data/v2/histoday` +
+      `?fsym=${fsym}&tsym=${tsym}&limit=${limit}&toTs=${ts}` +
+      (key ? `&api_key=${key}` : '')
+    )
+  }
+  return (
+    `./api/cryptocompare.php` +
+    `?fsym=${fsym}&tsym=${tsym}&limit=${limit}&toTs=${ts}`
+  )
+}
+
+/**
+ * Fallback CryptoCompare (histoday). Pagina para trás até cobrir todo o período.
  *
  * @returns {Array<{time:number, price:number}>}
  */
@@ -51,9 +104,7 @@ async function fetchFromCryptoCompare(coin, fromUnix, toUnix, currency) {
 
   // No máximo ~7 páginas (≈ 38 anos) — folga de sobra.
   for (let page = 0; page < 7; page++) {
-    const url =
-      `https://min-api.cryptocompare.com/data/v2/histoday` +
-      `?fsym=${fsym}&tsym=${tsym}&limit=${CC_MAX}&toTs=${toTs}`
+    const url = buildCryptoCompareUrl(fsym, tsym, CC_MAX, toTs)
 
     const res = await fetch(url)
     if (!res.ok) {
@@ -150,12 +201,17 @@ export function useDCACalculator() {
       // Datas de aporte compartilhadas por todas as estratégias (apples-to-apples).
       const purchaseDates = generatePurchaseDates(startDate, new Date(), frequency)
 
-      // 1) tenta CoinGecko (silenciosamente); 2) cai para CryptoCompare.
+      // 1) CoinGecko só serve para os últimos ~365 dias (limite do plano Demo);
+      //    fora disso a chamada falharia, então vamos direto à CryptoCompare.
+      // 2) CryptoCompare (keyless) cobre todo o histórico como fallback.
+      const withinDemoRange = fromUnix >= toUnix - CG_MAX_DAYS * DAY
       let prices = null
-      try {
-        prices = await fetchFromCoinGecko(coin, fromUnix, toUnix, currency)
-      } catch {
-        prices = null
+      if (withinDemoRange) {
+        try {
+          prices = await fetchFromCoinGecko(coin, fromUnix, toUnix, currency)
+        } catch {
+          prices = null
+        }
       }
       if (!prices) {
         prices = await fetchFromCryptoCompare(coin, fromUnix, toUnix, currency)

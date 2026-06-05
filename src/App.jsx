@@ -11,7 +11,7 @@ import { useDCACalculator } from './hooks/useDCACalculator'
 
 const DEFAULT_CONFIG = {
   coin: 'bitcoin',
-  currency: 'usd',
+  currency: 'brl',
   amount: '100',
   frequency: 'monthly',
   start: '2020-01-01',
