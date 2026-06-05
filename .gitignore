@@ -20,6 +20,17 @@ npm-debug.log*
 .env.production.local
 *.pem
 
+# Config PHP com segredos do servidor (chave da CoinGecko)
+api/config.php
+public/api/config.php
+dist/api/config.php
+
+# Cache em disco dos proxies (mantém .htaccess e .gitkeep)
+public/api/cache/*
+!public/api/cache/.htaccess
+!public/api/cache/.gitkeep
+dist/api/cache/
+
 # Testes e Cobertura de Código
 coverage/
 *.lcov

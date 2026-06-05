@@ -23,6 +23,25 @@ function parseBR(str) {
 }
 
 /**
+ * Monta a URL do BCB conforme o ambiente:
+ *   - dev:  chamada direta (o BCB envia CORS).
+ *   - prod: proxy PHP (./api/bcb.php) que cacheia as respostas no servidor.
+ */
+function buildBcbUrl(code, dataInicial, dataFinal) {
+  if (import.meta.env.DEV) {
+    return (
+      `https://api.bcb.gov.br/dados/serie/bcdados.sgs.${code}/dados` +
+      `?formato=json&dataInicial=${dataInicial}&dataFinal=${dataFinal}`
+    )
+  }
+  return (
+    `./api/bcb.php?code=${code}` +
+    `&dataInicial=${encodeURIComponent(dataInicial)}` +
+    `&dataFinal=${encodeURIComponent(dataFinal)}`
+  )
+}
+
+/**
  * Busca uma série do SGS paginando em janelas de até 9 anos (a série diária do
  * BCB tem limite ~10 anos por requisição).
  *
@@ -45,9 +64,7 @@ async function fetchSGS(code, start, end) {
 
   const all = []
   for (const [winStart, winEnd] of windows) {
-    const url =
-      `https://api.bcb.gov.br/dados/serie/bcdados.sgs.${code}/dados` +
-      `?formato=json&dataInicial=${fmtBR(winStart)}&dataFinal=${fmtBR(winEnd)}`
+    const url = buildBcbUrl(code, fmtBR(winStart), fmtBR(winEnd))
 
     const res = await fetch(url)
     if (!res.ok) {
