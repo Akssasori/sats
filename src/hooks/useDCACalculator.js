@@ -24,8 +24,9 @@ const floorToHour = (sec) => sec - (sec % 3600)
 /**
  * Monta a URL da CoinGecko conforme o ambiente:
  *   - dev:  chamada direta com a chave do .env (fica só na máquina local).
- *   - prod: proxy PHP (./api/coingecko.php) que injeta a chave no servidor,
- *           de modo que ela nunca entra no bundle publicado.
+ *   - prod: proxy serverless (./api/coingecko no Vercel; ./api/coingecko.php
+ *           via .htaccess na Hostinger) que injeta a chave no servidor, de modo
+ *           que ela nunca entra no bundle publicado.
  *
  * A referência à chave fica DENTRO do ramo `import.meta.env.DEV`, que vira
  * `false` no build de produção — o minificador remove esse trecho (e a chave).
@@ -41,7 +42,7 @@ function buildCoinGeckoUrl(id, vs, fromUnix, toUnix) {
     )
   }
   return (
-    `./api/coingecko.php` +
+    `./api/coingecko` +
     `?id=${id}&vs_currency=${vs}&from=${fromUnix}&to=${to}`
   )
 }
@@ -70,7 +71,7 @@ async function fetchFromCoinGecko(coin, fromUnix, toUnix, currency) {
 /**
  * Monta a URL da CryptoCompare conforme o ambiente:
  *   - dev:  chamada direta ao min-api (chave opcional do .env, só local).
- *   - prod: proxy PHP (./api/cryptocompare.php) que injeta a chave no servidor.
+ *   - prod: proxy serverless (./api/cryptocompare; .php via .htaccess na Hostinger).
  *
  * A referência à chave fica no ramo `import.meta.env.DEV`, removido do build
  * de produção pelo minificador.
@@ -86,7 +87,7 @@ function buildCryptoCompareUrl(fsym, tsym, limit, toTs) {
     )
   }
   return (
-    `./api/cryptocompare.php` +
+    `./api/cryptocompare` +
     `?fsym=${fsym}&tsym=${tsym}&limit=${limit}&toTs=${ts}`
   )
 }

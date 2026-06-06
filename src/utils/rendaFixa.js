@@ -25,7 +25,7 @@ function parseBR(str) {
 /**
  * Monta a URL do BCB conforme o ambiente:
  *   - dev:  chamada direta (o BCB envia CORS).
- *   - prod: proxy PHP (./api/bcb.php) que cacheia as respostas no servidor.
+ *   - prod: serverless ./api/bcb (Vercel) — ou ./api/bcb.php via .htaccess (Hostinger).
  */
 function buildBcbUrl(code, dataInicial, dataFinal) {
   if (import.meta.env.DEV) {
@@ -35,7 +35,7 @@ function buildBcbUrl(code, dataInicial, dataFinal) {
     )
   }
   return (
-    `./api/bcb.php?code=${code}` +
+    `./api/bcb?code=${code}` +
     `&dataInicial=${encodeURIComponent(dataInicial)}` +
     `&dataFinal=${encodeURIComponent(dataFinal)}`
   )

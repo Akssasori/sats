@@ -1,0 +1,6 @@
+# Os proxies PHP são para Hostinger/VPS — no Vercel quem responde são as
+# Serverless Functions em /api/*.js. Excluímos os .php para que:
+#   1. não fiquem acessíveis como texto (evita expor config.php);
+#   2. não "sombreiem" os rewrites de /api/*.php -> /api/* (funções).
+public/api/*.php
+public/api/cache
