@@ -21,7 +21,9 @@ function rangeFromSpan(fromUnix, toUnix) {
 }
 
 /**
- * Monta a URL do Yahoo conforme o ambiente (dev usa proxy Vite, prod usa PHP).
+ * Monta a URL do Yahoo conforme o ambiente:
+ *   - dev:  proxy do Vite (/api/yahoo).
+ *   - prod: serverless ./api/b3 (Vercel) — ou ./api/b3.php via .htaccess (Hostinger).
  */
 function buildUrl(range, interval) {
   if (import.meta.env.DEV) {
@@ -30,7 +32,7 @@ function buildUrl(range, interval) {
       `?range=${range}&interval=${interval}`
     )
   }
-  return `./api/b3.php?range=${range}&interval=${interval}`
+  return `./api/b3?range=${range}&interval=${interval}`
 }
 
 /**

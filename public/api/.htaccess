@@ -1,0 +1,9 @@
+# Permite que o frontend chame os proxies SEM a extensão .php (ex.: /api/coingecko)
+# também na Hostinger/Apache — no Vercel isso é resolvido pelas Serverless Functions.
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteRule ^coingecko$ coingecko.php [L]
+  RewriteRule ^cryptocompare$ cryptocompare.php [L]
+  RewriteRule ^b3$ b3.php [L]
+  RewriteRule ^bcb$ bcb.php [L]
+</IfModule>
